@@ -1,0 +1,841 @@
+% UTF-8. Compile twice with XeLaTeX, or once with Tectonic.
+\documentclass[UTF8,11pt,a4paper,fontset=none]{ctexart}
+
+% Optional local TrueType files for the Windows build. Otherwise use TeX fonts.
+\IfFileExists{fonts/simsun.ttc}{%
+  \setCJKmainfont[Path=fonts/,FontIndex=0,BoldFont=simhei.ttf,ItalicFont=simkai.ttf]{simsun.ttc}
+  \setCJKsansfont[Path=fonts/]{simhei.ttf}
+  \setCJKmonofont[Path=fonts/,FontIndex=0]{simsun.ttc}
+}{%
+  \setCJKmainfont[BoldFont=FandolSong-Bold.otf,ItalicFont=FandolSong-Regular.otf]{FandolSong-Regular.otf}
+  \setCJKsansfont[BoldFont=FandolSong-Bold.otf]{FandolSong-Regular.otf}
+  \setCJKmonofont{FandolSong-Regular.otf}
+}
+\providecommand{\heiti}{\bfseries}
+
+% 页面与数学环境
+\usepackage[hmargin=2.5cm,vmargin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+
+% 引文框、颜色与绘图
+\usepackage{mdframed}
+\usepackage{xcolor}
+\newmdenv[
+  linecolor=black!25,
+  backgroundcolor=black!4,
+  linewidth=0.6pt,
+  roundcorner=3pt,
+  skipabove=8pt,
+  skipbelow=8pt,
+  innerleftmargin=8pt,
+  innerrightmargin=8pt
+]{myquote}
+
+\usepackage{tikz}
+\usepackage{subcaption}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={网格图矩形消去数的统一根号级构造上界}
+}
+
+% 页面样式
+\pagestyle{plain}
+
+% 定理、引理、命题：使用斜体正文
+\theoremstyle{plain}
+\newtheorem{theorem}{定理}
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{proposition}[theorem]{命题}
+
+% 定义：使用正体正文
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{定义}
+
+% 证明环境名称及格式
+\renewcommand{\proofname}{证明}
+\makeatletter
+\renewenvironment{proof}[1][\proofname]{\par
+  \pushQED{\qed}%
+  \normalfont
+  \topsep6\p@\@plus6\p@\relax
+  \trivlist
+  \item[\hskip\labelsep
+        \bfseries#1\@addpunct{.}]%
+  \ignorespaces
+}{%
+  \popQED\endtrivlist\@endpefalse
+}
+\makeatother
+
+% 常用数学符号
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+
+% 标题信息
+\title{\texorpdfstring{网格图矩形消去数的统一 \(O(\sqrt n)\) 构造上界}{网格图矩形消去数的统一根号级构造上界}}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+\vspace{-1.5em}
+
+
+
+\section{引言}
+\label{sec:introduction}
+
+\subsection{问题背景与研究动机}
+
+本文关注网格图中的一个边删除问题：给定一个矩形网格，能否通过删除其中的若干条边，使得网格中不再存在任何由保留边构成的矩形轮廓？进一步地，我们希望在满足这一要求的前提下，使删除的边数尽可能少。
+
+这一问题称为网格图的矩形消去问题，相应的最小删边数称为矩形消去数（rectangle eliminating number）。
+
+本文的目标是给出一种适用于任意长宽比矩形网格的统一构造，使删边总数的主项与网格面积成正比，而额外开销仅依赖于矩形的较短边，并且具有 $O(\sqrt n)$ 的增长规模。
+
+\subsection{基本定义与记号}
+
+本文考虑由 $n$ 行、$m$ 列单位正方形组成的矩形网格。其对应的网格图记为 $G_{n,m}$。网格图的顶点位于整数坐标点
+\[
+(i,j),\qquad 0\le i\le n,\quad 0\le j\le m,
+\]
+相邻顶点之间由一条单位边连接。因此，网格图共有 $(n+1)(m+1)$ 个顶点，边均为水平或竖直的单位线段。
+
+为方便描述，本文采用如下边的记号。记
+\[
+H(i,j)
+\]
+为连接顶点 $(i,j)$ 与 $(i,j+1)$ 的单位横边，记
+\[
+V(i,j)
+\]
+为连接顶点 $(i,j)$ 与 $(i+1,j)$ 的单位竖边。
+
+
+网格中的矩形均指边与坐标轴平行的矩形。具体而言，任取两个不同的横向网格线和两个不同的竖向网格线，它们围成的闭合边界称为一个矩形轮廓。矩形轮廓的四条边均由若干条连续的单位边组成。
+
+设 $A$ 是网格图 $G_{n,m}$ 中的一个边集合。若每一个矩形轮廓都至少包含一条属于 $A$ 的边，则称 $A$ 为 $G_{n,m}$ 的一个\emph{矩形消去集}。换言之，删除集合 $A$ 中的所有边之后，所得网格图中不再存在由保留边构成的完整矩形轮廓。
+
+定义
+\[
+S(n,m)=\min\{|A|:A\text{ 是 }G_{n,m}\text{ 的矩形消去集}\}.
+\]
+这里，$S(n,m)$ 称为 $n\times m$ 网格图的\emph{矩形消去数}。
+
+由于转置网格不会改变矩形消去问题，因此有
+\[
+S(n,m)=S(m,n).
+\]
+故在不失一般性的情况下，后文主要考虑
+\[
+m\ge n.
+\]
+
+
+本文的研究重点是构造矩形消去集，而不要求每一步都直接求出最优解。也就是说，我们希望给出一个能够在较短时间内生成的删边集合 $A$，并对其大小建立尽可能好的上界。由于
+\[
+S(n,m)\le |A|,
+\]
+只要构造出一个满足要求且删边数量足够少的集合，就能得到矩形消去数的相应上界。
+
+
+\subsection{主要结果}
+
+本文的主要结果如下。
+
+\begin{theorem}\label{thm:main}
+对所有整数 $m\ge n\ge 5$，存在一个可在 $O(nm)$ 时间内生成的矩形消去集 $A$，使得
+\[
+S(n,m)\le |A|
+\le \frac{2nm}{3}
++\frac{5\sqrt n+14}{3}.
+\]
+同一上界也适用于 $m\ge n=3$ 的情形。
+\end{theorem}
+
+对于 $m<n$ 的情形，由于矩形消去数具有转置对称性，只需交换 $n$ 与 $m$，即可得到相应结论。因此，对任意较短边至少为 $3$ 且不等于 $4$ 的矩形网格，本文均给出了相应的构造性上界。
+
+这里需要说明，定理中的 $O(nm)$ 指的是生成删边集合所需的时间复杂度，而不是求解矩形消去数最优值的时间复杂度。本文给出的是一个显式构造，因此其意义不仅在于证明上界存在，也在于提供了可以实际生成的删边方案。
+
+定理中的主项为
+\[
+\frac{2nm}{3},
+\]
+而额外项为
+\[
+\frac{5\sqrt n+14}{3}.
+\]
+特别地，额外项只依赖于较短边 $n$，与较长边 $m$ 无关。这意味着，即使矩形网格在水平方向上不断延伸，构造所需的额外删边数量仍然不会随 $m$ 增长。
+
+因此，当 $n$ 固定而 $m$ 逐渐增大时，本文给出的构造始终满足
+\[
+|A|\le \frac{2nm}{3}+O(\sqrt n),
+\]
+其中隐含常数不依赖于长边 $m$。
+
+
+\subsection{本文结构}
+
+本文后续内容安排如下。
+
+第二节介绍算法的整体构造思路。首先说明如何将任意矩形网格划分为一个核心区域和两个边缘窄带，并分别介绍这三个区域的基本处理思路。随后给出区域之间的拼接引理，为后续构造的组合提供理论依据。
+
+第三节研究周期性窄带构造。我们分别介绍高度为 $3$、$5$ 和 $7$ 的周期性删边方案，证明相应方案的合法性，并分析其删边数量。这些构造将用于处理任意矩形网格的边缘区域。
+
+第四节研究核心区域的构造。我们首先定义角块，随后通过递归方法构造边长为二次幂的角块，并证明其删边数量。接着引入粗网格与细网格之间的替换方法，建立角块替换与粗网格投影引理，最终得到核心区域的构造命题。
+
+第五节将前述局部构造应用于任意矩形网格。我们通过适当选择参数确定核心区域和两个窄带的尺寸，并利用拼接引理将三个区域合并，得到适用于任意长宽比矩形网格的完整构造。
+
+第六节完成主要结果的证明，给出删边数量的统一估计，并分析整个构造算法的时间复杂度。
+
+最后，附录给出周期性条带方案的有限核验过程，以及相关的补充计算。
+
+
+
+\section{算法构造思路}
+\label{sec:construction-idea}
+
+本节介绍本文算法的整体构造框架。对于给定的 \(n\times m\) 矩形网格，我们将整个网格划分为若干相邻的矩形区域，分别在各个区域内构造矩形消去边集，再通过适当的拼接方式将这些局部构造组合起来，从而得到整个网格上的矩形消去集。
+
+这一构造框架的关键在于：不同区域承担不同的构造任务，而区域之间的拼接必须保证不会产生新的、未被消去的矩形。为此，本节先介绍整体的区域划分思路，再给出后续构造中所使用的拼接引理。
+
+\subsection{整体构造框架}
+\label{subsec:overall-framework}
+
+设 \(m\ge n\)。算法的基本思路是将 \(n\times m\) 矩形网格划分为三个相邻的矩形区域：一个核心区域、一个横向窄带和一个纵向窄带。其中，核心区域承担主要的删边任务，两个窄带则用于补齐核心区域之外的部分，使构造能够适用于任意给定的矩形尺寸。
+
+具体而言，先从整个网格的上方划出一个横向窄带，再从剩余部分的右侧划出一个纵向窄带。剩余部分即为核心区域。于是，原网格被划分为三个两两内部不相交的矩形区域，其位置关系如图 \ref{fig:overall-partition} 所示。
+
+\begin{figure}[htbp]
+    \centering
+    \begin{tikzpicture}[scale=0.85]
+        % 整体网格外框
+        \draw[thick] (0,0) rectangle (10,5);
+
+        % 区域分界线
+        \draw[thick] (0,3.8) -- (10,3.8);
+        \draw[thick] (7.6,0) -- (7.6,3.8);
+
+        % 区域填充
+        \fill[blue!10] (0,0) rectangle (7.6,3.8);
+        \fill[orange!15] (0,3.8) rectangle (10,5);
+        \fill[green!12] (7.6,0) rectangle (10,3.8);
+
+        % 重新绘制边界
+        \draw[thick] (0,0) rectangle (10,5);
+        \draw[thick] (0,3.8) -- (10,3.8);
+        \draw[thick] (7.6,0) -- (7.6,3.8);
+
+        % 区域标注
+        \node at (3.8,1.9) {\large 核心区域};
+        \node at (5,4.4) {\large 横向窄带};
+        \node at (8.8,1.9) {\large 纵向窄带};
+    \end{tikzpicture}
+    \caption{原矩形网格的区域划分示意图}
+    \label{fig:overall-partition}
+\end{figure}
+
+
+
+需要注意的是，仅仅保证每个区域内部的所有矩形都被消去，并不能直接推出整个网格中的所有矩形都被消去，因为一个矩形可能同时跨越两个或多个区域。因此在组合局部构造时，还需要对相邻区域的公共边界单独处理。
+
+\subsection{局部构造的拼接}
+\label{subsec:joining-constructions}
+
+下面给出一个用于组合相邻矩形区域上局部构造的基本引理。
+
+\begin{lemma}[拼接引理]
+\label{lem:joining}
+设一个矩形网格由两个沿公共边界相邻的矩形子网格组成，记为 \(R_1\) 和 \(R_2\)。设 \(A_1\) 和 \(A_2\) 分别是 \(R_1\) 和 \(R_2\) 上的矩形消去集，并且公共边界上的所有边均未被删除（即公共边界上没有边属于 \(A_1\cup A_2\)）。
+
+则
+\[
+A_1\cup A_2
+\]
+是整个矩形网格的矩形消去集。
+\end{lemma}
+
+\begin{proof}
+记两个子网格的公共边界为 \(\Gamma\)，并设
+\[
+A=A_1\cup A_2.
+\]
+反设整个网格中存在一个矩形，其轮廓不含 \(A\) 中的任何边。
+
+如果该矩形完全包含在 \(R_1\) 或 \(R_2\) 中，那么它的轮廓不含相应子网格的矩形消去集中的任何边，这与 \(A_1\) 或 \(A_2\) 是矩形消去集矛盾。
+
+因此，该矩形必定同时跨越 \(R_1\) 和 \(R_2\)。将其沿公共边界 \(\Gamma\) 分成两个较小的矩形，分别记为 \(Q_1\) 和 \(Q_2\)。由于 \(A_1\) 是 \(R_1\) 的矩形消去集，\(Q_1\) 的轮廓必定包含 \(A_1\) 中的一条边。又因为 \(Q_1\) 的轮廓中位于 \(\Gamma\) 上的边均不属于 \(A_1\cup A_2\)，所以这条被删边必定位于原矩形的外边界上。
+
+这与原矩形的轮廓不含 \(A\) 中任何边矛盾。因此，整个网格中的每个矩形轮廓都至少包含一条 \(A\) 中的边，即 \(A\) 是整个网格的矩形消去集。
+\end{proof}
+
+拼接引理说明，只要相邻区域各自的局部构造能够消去区域内部的所有矩形，并且公共边界上的边全部保留，那么两个局部构造的并集仍然能够消去拼接后整个区域中的所有矩形。
+
+对于由多个矩形区域组成的网格，可以依次应用上述引理完成拼接。因此，在后续构造中，我们只需分别建立各个区域上的矩形消去集，并保证相邻区域的公共边界满足引理中的条件，即可得到整个网格上的矩形消去集。
+
+
+\section{周期性窄带构造}
+\label{sec:periodic-strips}
+
+本节介绍后续算法所需的周期性条带构造。高度为 \(3\) 和 \(5\) 的基本条带构造已由 Niu 和 Tang 给出，具体删边图案及其构造方式详见文献 \cite[定理 3]{niujournal}。本文直接采用这两种已有构造，不再重复其具体设计和合法性证明，只总结后续算法所需的性质。
+
+\subsection{高度为 \(3\) 和 \(5\) 的基本条带}
+\label{subsec:basic-strips}
+
+设条带由 \(h\) 行、\(w\) 列单位方格组成。沿用前文的记号，记 \(H(i,j)\) 为第 \(i\) 条横向网格线上的第 \(j\) 条横边，记 \(V(i,j)\) 为第 \(j\) 条竖向网格线上的第 \(i\) 条竖边。
+
+Niu 和 Tang 在文献 \cite[定理 3]{niujournal} 中给出了高度为 \(3\) 和 \(5\) 的周期性删边方案。对于任意正整数 \(w\)，这两种方案分别具有以下性质。
+
+\begin{proposition}
+\label{prop:basic-strips}
+对于任意正整数 \(w\)，存在高度为 \(3\) 和高度为 \(5\) 的矩形条带消去集，分别满足：
+\[
+\begin{aligned}
+N_3(w)&=2w+1,\\
+N_5(w)&\le \frac{10w}{3}+\frac53,
+\end{aligned}
+\]
+其中 \(N_h(w)\) 表示高度为 \(h\)、宽度为 \(w\) 的条带所使用的删边数量。
+\end{proposition}
+
+此外，这两种周期性构造均保留条带顶部和底部的全部边。因此，可以将若干条带沿竖直方向依次叠放，并利用拼接引理得到更高条带上的矩形消去集。
+
+\subsection{任意高度窄带的构造}
+\label{subsec:arbitrary-height-strip}
+
+利用上述两种基本条带，可以构造高度为任意整数 \(c\ge 8\) 的矩形窄带。
+
+设窄带的高度为 \(c\)，宽度为 \(w\)。取唯一满足
+\[
+d\in\{0,1,2\},\qquad d\equiv -c\pmod 3
+\]
+的整数 \(d\)，并令
+\[
+e=\frac{c-5d}{3}.
+\]
+由于 \(c\ge 8\)，有 \(e\ge0\)。因此，
+\[
+3e+5d=c.
+\]
+
+这表明，可以用 \(e\) 条高度为 \(3\) 的条带和 \(d\) 条高度为 \(5\) 的条带，沿竖直方向依次叠放，恰好组成一个高度为 \(c\)、宽度为 \(w\) 的窄带。
+
+由于每条基本条带的顶部和底部均予以保留，依次应用拼接引理可知，叠放后得到的删边集仍然是一个矩形消去集，并且所得窄带的顶部和底部边界均被完整保留。
+
+\iffalse
+\section{核心区域构造（原版）}
+\label{sec:core-construction}
+
+本节构造适用于大尺寸矩形网格的核心区域删边方案。构造分为两个层次：首先，在较小的方形区域内建立具有指定角性质的局部删边结构；然后，将这些局部结构用于替换粗网格中的单位方格，从而把粗网格上的矩形消去方案转化为细网格上的矩形消去方案。
+
+本节首先定义角块，并建立角块替换与粗网格投影引理；随后利用递归方法构造边长为二次幂的角块；最后结合高度为 \(3\) 的周期性条带，得到核心区域的主要构造命题。
+
+\subsection{角块的定义}
+\label{subsec:corner-block-definition}
+
+设 \(B\) 是一个由 \(t\times t\) 个单位方格组成的正方形，\(c\) 是其四个角之一，\(A_B\) 是 \(B\) 内部选取的删边集。我们希望通过适当选择 \(A_B\)，使得方块内部的完整矩形都必须经过指定角 \(c\)。
+
+\begin{definition}[角块]
+\label{def:corner-block}
+设 \(B\) 是一个 \(t\times t\) 方块，\(c\) 是其指定角，\(A_B\) 是方块 \(B\) 内的删边集。若满足以下两个条件，则称三元组 \((B,c,A_B)\) 为一个角块：
+
+\begin{enumerate}
+    \item 方块 \(B\) 的周界上的所有单位边均不属于 \(A_B\)，即方块最外层的边全部保留；
+    \item 对于 \(B\) 内任意一个矩形 \(R\)，如果其四条边均未被 \(A_B\) 删除，那么指定角 \(c\) 必须是 \(R\) 的四个顶点之一。
+\end{enumerate}
+\end{definition}
+
+角块的第一个条件保证不同方块可以沿完整边界拼接；第二个条件则限制了完整矩形在方块内部的位置。特别地，若一个完整矩形没有经过指定角，就必然至少包含一条角块内部的删边。
+
+\begin{figure}[htbp]
+    \centering
+    \begin{tikzpicture}[scale=0.85]
+        % 左图：角块周界
+        \begin{scope}
+            \draw[gray!55,thin] (0,0) grid (4,4);
+            \draw[black,very thick] (0,0) rectangle (4,4);
+            \fill[blue!65!black] (0,0) circle (2.5pt);
+            \draw[blue!65!black,line width=2pt]
+                (0,0)--(1,0)
+                (0,0)--(0,1);
+            \node[below] at (2,0) {\small (a) 周界全部保留};
+            \node[below left] at (0,0) {\small 指定角};
+        \end{scope}
+
+        % 右图：完整矩形经过指定角
+        \begin{scope}[xshift=6cm]
+            \fill[green!12] (0,0) rectangle (3,2);
+            \draw[gray!55,thin] (0,0) grid (4,4);
+            \draw[black,very thick] (0,0) rectangle (4,4);
+            \draw[green!50!black,line width=2pt]
+                (0,0) rectangle (3,2);
+            \fill[blue!65!black] (0,0) circle (2.5pt);
+            \node at (1.5,1) {\small 完整矩形 \(R\)};
+            \node[below] at (2,0) {\small (b) 完整矩形经过指定角};
+        \end{scope}
+    \end{tikzpicture}
+    \caption{角块的两个基本性质}
+    \label{fig:corner-block}
+\end{figure}
+
+\subsection{角块替换与粗网格投影}
+\label{subsec:corner-projection}
+
+下面说明如何利用角块替换粗网格中的单位方格。设一个粗网格中的每个粗格都被替换为一个 \(t\times t\) 的角块。替换时，每个角块都指定一个角，并且要求相邻粗格在公共边上的指定角满足相应的端点协调条件。
+
+具体地，若粗边 \(e\) 的所有相邻粗格均以 \(e\) 的同一个端点 \(p\) 为指定角，则称粗边 \(e\) 为一条\emph{可标记边}。对于位于粗网格外缘的粗边，只需考虑其唯一的相邻粗格。
+
+对每条可标记粗边 \(e\)，在替换后的细网格中，删除其对应的细网格边界上紧邻指定端点 \(p\) 的第一条单位边。这样的细边称为粗边 \(e\) 对应的细删边。
+
+\begin{lemma}[角块替换与粗网格投影]
+\label{lem:projection}
+
+设一个粗网格中的每个粗格均已替换为一个 \(t\times t\) 的角块，并为每个角块指定一个角。任选若干条满足端点协调条件的可标记粗边作为标记边，并按照上述规则在细网格中删除对应的细边。
+
+对于细网格中的任意一个完整矩形 \(R\)，令 \(Q\) 为所有与 \(R\) 有正面积交集的粗格组成的集合，则 \(Q\) 恰好构成一个粗矩形，且其周界上不含任何标记粗边。
+\end{lemma}
+
+\begin{proof}
+设 \(R\) 为一个完整的细网格矩形。由于 \(R\) 是矩形，与其有正面积交集的粗格在行指标和列指标上分别构成连续区间，因此这些粗格恰好组成一个粗矩形 \(Q\)。
+
+下面证明 \(Q\) 的周界上不含标记粗边。
+
+对 \(Q\) 中任意一个粗格 \(B\)，考虑细矩形与该粗格的交集
+\[
+R_B=R\cap B.
+\]
+由于 \(R\) 和 \(B\) 都是矩形，且二者有正面积交集，故 \(R_B\) 也是一个矩形。
+
+\(R_B\) 的边界由两类边组成：一类来自原矩形 \(R\) 的边界，另一类来自粗格 \(B\) 的边界。第一类边均未被删除，因为 \(R\) 是完整矩形；第二类边均未被删除，因为角块的周界全部保留。因此，\(R_B\) 的边界上没有删边。
+
+由角块的定义，\(R_B\) 必须包含粗格 \(B\) 的指定角。于是，\(R_B\) 在该指定角处的两条相邻单位边均位于 \(R_B\) 的边界上，并且均未被删除。
+
+现在反设 \(Q\) 的周界上存在一条标记粗边 \(e\)。取 \(e\) 内侧的粗格 \(B\)。根据标记边的定义，\(B\) 的指定角就是 \(e\) 的一个端点。按照细删边的定义，\(e\) 对应的细删边正是 \(B\) 的指定角处、沿 \(e\) 方向紧邻该角的第一条单位边。
+
+由于 \(e\) 位于 \(Q\) 的周界上，且 \(R\) 不覆盖 \(e\) 外侧的粗格，因此上述细删边位于 \(R_B\) 的边界上，也就是位于原矩形 \(R\) 的边界上。这与 \(R\) 是完整矩形矛盾。
+
+故 \(Q\) 的周界上不可能存在标记粗边。
+\end{proof}
+
+这个引理说明，若粗网格上的删边方案能够消去所有矩形，那么在满足端点协调条件的前提下，将粗格替换为角块并将粗删边对应为细删边，就能保证细网格中不存在完整矩形。
+
+\subsection{二次幂角块的递归构造}
+\label{subsec:recursive-corner-block}
+
+下面构造边长为二次幂的角块。基本思路是：将一个边长为 \(2t\) 的方块划分为四个边长为 \(t\) 的小方块，分别在四个小方块中使用已有的角块构造，并在中心位置增加两条删边。
+
+\begin{lemma}[二次幂角块]
+\label{lem:corner}
+若 \(t=2^p\)，其中 \(p\ge0\)，则对任意指定角，都能构造一个边长为 \(t\) 的角块，其内部删边数量为
+\[
+D(t)=\frac{2(t^2-1)}{3}.
+\]
+\end{lemma}
+
+\begin{proof}
+对 \(p\) 作归纳。
+
+当 \(p=0\)，即 \(t=1\) 时，方块仅包含一个单位方格，无需删除任何边。因此
+\[
+D(1)=0=\frac{2(1^2-1)}{3}.
+\]
+
+现设边长为 \(t\) 的角块已经构造完成。我们来构造边长为 \(2t\) 的角块。
+
+将边长为 \(2t\) 的大方块划分为四个 \(t\times t\) 的小方块。设大方块的指定角位于左上方。含有该指定角的小方块仍以其左上角为指定角；其余三个小方块则分别将朝向大方块中心的角指定为自己的指定角。
+
+这样，三个不含目标角的小方块组成一个 L 形区域。它们之间共有两条公共边。将这两条公共边作为标记粗边，并按照角块替换与粗网格投影引理，在大方块中心附近分别删除对应的两条细边。
+
+\begin{figure}[htbp]
+    \centering
+    \begin{tikzpicture}[scale=1.0]
+        % 四个象限
+        \fill[blue!12] (0,2) rectangle (2,4);
+        \fill[teal!12] (2,2) rectangle (4,4);
+        \fill[teal!12] (0,0) rectangle (2,2);
+        \fill[teal!12] (2,0) rectangle (4,2);
+
+        \draw[gray!70,thin] (0,0) grid (4,4);
+        \draw[black,very thick] (0,0) rectangle (4,4);
+        \draw[black,thick] (2,0)--(2,4);
+        \draw[black,thick] (0,2)--(4,2);
+
+        % 目标角
+        \fill[blue!70!black] (0,4) circle (2.5pt);
+        \node[above left] at (0,4) {\small 目标角};
+
+        % 三个非目标象限的指定角
+        \fill[teal!70!black] (2,2) circle (2.5pt);
+        \fill[teal!70!black] (2,2) circle (2.5pt);
+
+        % 两条标记边
+        \draw[red!80!black,line width=2.5pt]
+            (2,2)--(4,2);
+        \draw[red!80!black,line width=2.5pt]
+            (2,2)--(2,4);
+
+        \node at (1,3) {\small 目标角块};
+        \node at (3,3) {\small 小方块};
+        \node at (1,1) {\small 小方块};
+        \node at (3,1) {\small 小方块};
+    \end{tikzpicture}
+    \caption{由四个较小角块递归构造较大角块。红色线段表示粗网格上的两条标记边。}
+    \label{fig:corner-recursion}
+\end{figure}
+
+下面验证所得大方块满足角块的第二个条件。
+
+在由四个小方块组成的粗网格中，三个不含目标角的小方块构成一个 L 形区域。该区域内不含目标角的小矩形，其周界必定包含上述两条标记粗边中的至少一条。因此，粗网格上任何不经过目标角所在小方块的矩形都不能成为完整矩形。
+
+由引理 \ref{lem:projection}，大方块中的任意完整细矩形，其投影必定覆盖含有目标角的小方块。再由该小方块的角块性质，完整细矩形在该小方块中的交集必须包含其指定角。因此，原细矩形必须经过大方块的目标角。
+
+此外，四个小方块的周界均未被删除，中心增加的两条细删边位于大方块内部，故大方块的整个外周界仍然全部保留。由此，所得大方块满足角块定义。
+
+最后计算删边数量。四个小方块各使用 \(D(t)\) 条内部删边，中心另外删除两条边。因此，
+\[
+D(2t)=4D(t)+2.
+\]
+结合 \(D(1)=0\)，归纳得到
+\[
+\begin{aligned}
+D(t)
+&=\frac{2(t^2-1)}{3},
+\end{aligned}
+\]
+其中 \(t\) 为任意二次幂。
+\end{proof}
+
+\subsection{核心区域的粗网格构造}
+\label{subsec:core-coarse-grid}
+
+现在利用高度为 \(3\) 的周期性删边方案构造核心区域。
+
+首先考虑一个由 \(3\) 行、\(v\) 列粗格组成的条带。横向网格线从下向上编号为 \(0,1,2,3\)，竖向网格线从左向右编号为 \(0,1,\ldots,v\)。
+
+按照第三节介绍的高度为 \(3\) 的周期性删边规则，当列编号 \(j\) 为偶数时，删除
+\[
+H(1,j),\qquad V(0,j);
+\]
+当 \(j\) 为奇数时，删除
+\[
+H(2,j),\qquad V(2,j).
+\]
+
+因此，每个粗条带恰好删除
+\[
+v+(v+1)=2v+1
+\]
+条粗边。
+
+将 \(u\) 条这样的粗条带沿竖直方向依次叠放，得到一个由 \(3u\) 行、\(v\) 列粗格组成的粗网格。由于每条粗条带的顶部和底部均予以保留，相邻条带之间的公共边界没有粗删边。由拼接引理可知，叠放后的粗网格仍是一个矩形消去方案。
+
+接下来，为粗网格中的每个粗格指定一个角，使每条粗删边均满足引理 \ref{lem:projection} 中的端点协调条件。对于内部粗边，其两侧粗格必须指定该粗边的同一个端点；对于位于粗网格外缘的粗边，其唯一相邻粗格的指定角必须是该粗边的一个端点。
+
+在满足上述条件后，将每个粗格替换为相应的 \(t\times t\) 角块，并将每条粗删边替换为对应的细删边。由引理 \ref{lem:projection}，细网格中的任意完整矩形都将投影为一个周界不含标记粗边的粗矩形。因此，只要粗网格上的删边方案合法，替换后的细网格方案也合法。
+
+\subsection{核心区域的主要结论}
+\label{subsec:core-main-proposition}
+
+\begin{proposition}
+\label{prop:core}
+对任意正整数 \(u,v\) 和任意二次幂 \(t\)，可构造一个由 \(3ut\) 行、\(vt\) 列单位方格组成的矩形网格的矩形消去集，恰使用
+\[
+\frac23(3ut)(vt)+u
+\]
+条删边。
+\end{proposition}
+
+\begin{proof}
+先在由 \(3u\) 行、\(v\) 列粗格组成的粗网格上，叠放 \(u\) 条高度为 \(3\) 的周期性条带。根据上一小节的构造，该粗网格具有一个合法的矩形消去集，并且每条粗删边均满足角块替换所需的端点协调条件。
+
+接下来，将粗网格中的每个粗格替换为边长为 \(t\) 的角块，并将每条粗删边替换为对应的细删边。由引理 \ref{lem:projection}，所得细网格中的任意完整矩形都会投影为一个粗矩形，且该粗矩形的周界不含任何标记粗边。这与粗网格方案是矩形消去集矛盾。因此，所得细网格方案合法。
+
+下面计算删边总数。
+
+粗网格共有 \(3uv\) 个粗格，每个粗格替换为一个内部删边数为
+\[
+D(t)=\frac{2(t^2-1)}{3}
+\]
+的角块。因此，所有角块内部的删边数量为
+\[
+3uv\cdot\frac{2(t^2-1)}{3}.
+\]
+
+另一方面，粗网格由 \(u\) 条高度为 \(3\)、宽度为 \(v\) 的粗条带组成。每条粗条带有 \(2v+1\) 条粗删边，故粗删边对应的细删边数量为
+\[
+u(2v+1).
+\]
+
+角块内部的删边与粗删边对应的细删边互不重合，因此总删边数为
+\[
+\begin{aligned}
+|A|
+&=3uv\cdot\frac{2(t^2-1)}{3}
+  +u(2v+1)\\
+&=2uv(t^2-1)+2uv+u\\
+&=2uvt^2+u\\
+&=\frac23(3ut)(vt)+u.
+\end{aligned}
+\]
+
+这就得到了所需的矩形消去集。
+\end{proof}
+
+命题 \ref{prop:core} 给出了核心区域构造的删边数量。其主项恰好等于核心区域面积的 \(\frac23\)，额外开销为 \(u\)。由于核心区域的高度为 \(3ut\)，宽度为 \(vt\)，这一结果为后续选择参数 \(t\) 并控制整体构造的误差项提供了基础。
+
+
+
+\begin{proposition}
+\label{prop:fringe}
+对于任意整数 \(c\ge8\) 和正整数 \(w\)，存在一个高度为 \(c\)、宽度为 \(w\) 的矩形消去集，其删边数量至多为
+\[
+\frac{2cw}{3}+\frac c3.
+\]
+\end{proposition}
+
+\begin{proof}
+按照上述方法，使用 \(e\) 条高度为 \(3\) 的条带和 \(d\) 条高度为 \(5\) 的条带进行拼接。由命题 \ref{prop:basic-strips}，所得删边数量至多为
+\[
+\begin{aligned}
+N(c,w)
+&\le e(2w+1)
++d\left(\frac{10w}{3}+\frac53\right)\\
+&=\frac23(3e+5d)w
++\frac{3e+5d}{3}\\
+&=\frac{2cw}{3}+\frac c3.
+\end{aligned}
+\]
+其中最后一个等式利用了 \(3e+5d=c\)。这就证明了所需结论。
+\end{proof}
+\fi
+
+\section{核心区域构造（新版）}
+\label{sec:core-construction}
+
+本节介绍核心区域的构造方法。构造的基本思想是：先将待处理的网格划分为若干个较大的方片，在每个方片内部设计一种特殊的删边方案，使得任何未被消去的矩形都必须经过方片的某个指定角；然后利用相邻方片指定角之间的关系，在它们的公共边附近设置删边，从而控制跨越多个方片的矩形。
+
+为了实现这一构造，我们首先介绍定位方片及其基本性质，随后研究如何将较小的定位方片组合成较大的定位方片。最后，将这些方片按照高度为 \(3\) 的周期性方案排列，得到所需的核心区域构造。
+
+
+\subsection{定位方片及其基本性质}
+\label{subsec:locating-tile}
+
+设 \(B\) 是一个由 \(t\times t\) 个单位方格组成的正方形。我们希望在 \(B\) 的内部删除若干条边，使得其中任何没有被消去的矩形都必须经过 \(B\) 的某个指定角。
+
+\begin{definition}[定位方片]
+\label{def:locating-tile}
+设 \(B\) 是一个 \(t\times t\) 方片，\(c\) 是其四个角之一，\(A_B\) 是 \(B\) 内部的删边集。若满足以下两个条件，则称 \((B,c,A_B)\) 为一个定位方片：
+\begin{enumerate}
+    \item \(B\) 的周界上的所有单位边均被保留；
+    \item 对于 \(B\) 内任意一个矩形 \(R\)，如果其四条边均未被 \(A_B\) 删除，那么 \(c\) 必须是 \(R\) 的一个顶点。
+\end{enumerate}
+称 \(c\) 为该定位方片的定位点。
+\end{definition}
+
+\textbf{定位方片的两个条件分别承担不同的作用。第一个条件保证不同方片可以沿公共边拼接；第二个条件则限制了完整矩形在方片内部的位置。}
+
+设 \(R\) 是整个网格中的一个完整矩形，\(B\) 是其中一个定位方片。若 \(R\) 与 \(B\) 有正面积的交集，则交集 \(R\cap B\) 本身也是一个矩形。由于 \(R\) 的边界没有删边，且定位方片 \(B\) 的外边界全部保留，因此 \(R\cap B\) 的边界上也没有删边。根据定位方片的构造性质，矩形 \(R\cap B\) 必须包含 \(B\) 的定位点。
+
+因此，只要一个完整矩形与某个定位方片有正面积交集，它在该方片内的部分就必须包含该方片的定位点。我们便可以利用各个定位点的位置，约束这个完整矩形所覆盖的定位方片范围。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.9]
+    % 左图
+    \begin{scope}
+        \draw[gray!55,thin] (0,0) grid (4,4);
+        \draw[black,very thick] (0,0) rectangle (4,4);
+        \fill[blue!65!black] (0,0) circle (2.5pt);
+        \node[below left] at (0,0) {\small 定位点};
+        \node at (2,2) {\small 定位方片};
+        \node[below] at (2,0) {\small (a) 方片周界全部保留};
+    \end{scope}
+
+    % 右图
+    \begin{scope}[xshift=6cm]
+        \fill[green!12] (0,0) rectangle (3,2);
+        \draw[gray!55,thin] (0,0) grid (4,4);
+        \draw[black,very thick] (0,0) rectangle (4,4);
+        \draw[green!50!black,line width=2pt]
+            (0,0) rectangle (3,2);
+        \fill[blue!65!black] (0,0) circle (2.5pt);
+        \node at (1.5,1) {\small 完整矩形};
+        \node[below left] at (0,0) {\small 定位点};
+        \node[below] at (2,0) {\small (b) 完整矩形经过定位点};
+    \end{scope}
+\end{tikzpicture}
+\caption{定位方片的两个基本性质}
+\label{fig:locating-tile}
+\end{figure}
+
+下面说明定位方片如何控制跨越多个方片的矩形。
+
+将较大的网格划分为若干个边长为 \(t\) 的定位方片。对于网格中的一个完整矩形 \(R\)，将所有与 \(R\) 有正面积交集的定位方片组成的区域称为 \(R\) 的方片覆盖范围。由于 \(R\) 是矩形，这些方片在行和列两个方向上连续排列，因而方片覆盖范围也构成一个矩形排列区域。
+
+根据前面的讨论，\(R\) 与每个方片的交集都必须包含该方片的定位点。因此，完整矩形所覆盖的每个定位方片，其定位点都必须位于该矩形内。这一性质为后续构造拦截边提供了依据。
+
+
+\subsection{相邻方片之间的拦截边}
+\label{subsec:interception-edges}
+
+现在考虑两个沿公共边相邻的定位方片。假设它们的定位点恰好是公共边的同一个端点 \(p\)。由于两个方片的定位点相同，我们可以在公共边上靠近 \(p\) 的位置删除一条单位边。具体来说，删除公共边上与端点 \(p\) 相邻的第一条单位边，并称其为这两个方片之间的拦截边。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.2]
+    % 两个相邻的正方形定位方片
+    \draw[gray!45,thin] (0,0) grid (4,2);
+    \draw[black,very thick] (0,0) rectangle (2,2);
+    \draw[black,very thick] (2,0) rectangle (4,2);
+
+    % 定位点
+    \fill[blue!70!black] (2,0) circle (2.5pt);
+    \node[below] at (2,0) {\small 定位点 \(p\)};
+
+    % 拦截边
+    \draw[red!80!black,line width=3pt] (2,0)--(2,1);
+
+    % 方片标记
+    \node at (1,1.5) {\small 方片 \(B_1\)};
+    \node at (3,1.5) {\small 方片 \(B_2\)};
+
+    % 拦截边标记
+    \node[right,red!80!black] at (2.08,0.65) {\small 拦截边};
+\end{tikzpicture}
+\caption{两个相邻定位方片之间的拦截边}
+\label{fig:interception-edge}
+\end{figure}
+
+下面说明拦截边为什么能够阻止完整矩形的存在。
+
+\begin{lemma}[拦截边性质]
+\label{lem:interception}
+当两个相邻定位方片的定位点重合于公共边的同一个端点时，在公共边上删除紧邻该端点的第一条单位边，就能消除所有以这条公共边为边界的完整矩形。
+\end{lemma}
+
+\begin{proof}
+
+设 \(B_1,B_2\) 是两个相邻定位方片，公共边为 \(e\)，两个定位点均为 \(e\) 的同一端点 \(p\)。假设存在一个完整矩形 \(R\)，其方片覆盖范围以 \(e\) 为边界。
+
+不妨设 \(B_1\) 位于方片覆盖范围内侧。由于 \(R\) 与 \(B_1\) 有正面积交集，交集 \(R\cap B_1\) 是一个完整矩形。根据定位方片的性质，其边界必须包含从定位点 \(p\) 出发、沿公共边方向延伸的第一条单位边。
+
+又因为 \(e\) 是方片覆盖范围的边界，该单位边同时属于原矩形 \(R\) 的边界。然而，这条单位边已被删除，与 \(R\) 是完整矩形矛盾。
+
+因此，不存在方片覆盖范围以 \(e\) 为边界的完整矩形。
+\end{proof}
+
+
+因此，只要两个相邻方片的定位点能够在公共边的同一个端点对齐，就可以在该处设置拦截边，阻止完整矩形以这条公共边作为其方片覆盖范围的边界。
+
+\subsection{定位方片的递归构造}
+\label{subsec:recursive-tiles}
+
+下面构造边长为二次幂的定位方片。具体构造方式可由 Golomb提出的删边方案再保留所有周边而得到，此时方片存在两个正方形轮廓，且有一个公共点，这个公共点自然就是该方片的定位点。
+
+
+
+下面计算删边数量。显然对任意二次幂 \(t\)，都可以构造一个边长为 \(t\) 的定位方片，其内部删边数量为
+\[
+\frac{2(t^2-1)}{3}.
+\]
+
+\subsection{方片排列与拦截边的整体设置}
+\label{subsec:tile-arrangement}
+
+前面已经解决了如何构造定位方片，现在将这些定位方片按照一个已有的周期性方案排列，构造核心区域。将$3$行、$v$列边长为$t$（$t$为2的整次幂）的定位方片摞在一起，其中各个方片的指定角朝向按照以下规则摆放。这里的上、下均以行号增加方向为准。
+
+\[
+\begin{array}{c|cc}
+  \text{方片所在行} & \text{偶数列} & \text{奇数列}\\ \hline
+  \text{最上行} & \text{左下} & \text{右下}\\
+  \text{中间行} & \text{左上} & \text{左下}\\
+  \text{最下行} & \text{右上} & \text{左上}
+\end{array}
+\]
+
+并根据之前的定义设置拦截边（红色虚线），如图\ref{fig:final}所示。
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.8\linewidth]{final figure.png}
+    \caption{核心条带示意图}
+    \label{fig:final}
+\end{figure}
+
+将上述由$3$行、$v$列方片组合成的结构称为“核心条带”。每个核心条带的高度为$3t$，宽度为$v$。且水平删边有$v$条，竖向删边共有$v+1$条，共有$2v+1$条。
+
+\begin{proposition}
+\label{prop:core}
+对任意正整数 \(u,v\) 和任意二次幂 \(t\)，可构造一个由 \(3ut\) 行、\(vt\) 列单位方格组成的矩形网格的矩形消去集，恰使用
+\[
+\frac23(3ut)(vt)+u
+\]
+条删边。
+\end{proposition}
+
+\begin{proof}
+将$u$个核心条带沿着较短边摞在一起，即可得到一个删边方案，下面证明该方案是一个合法的矩形消去集。
+
+反设存在一个完整矩形轮廓 \(R\)。考虑所有与 \(R\) 有正面积交集的定位方片所组成的矩形排列区域（称为该矩形的覆盖范围）。由定位方片的性质可知，矩形 \(R\) 在其经过的每一个定位方片内部，都必须经过该方片的定位点。、
+
+如果其覆盖范围的周界包含一个拦截边，这条拦截边已经被破坏（删除了拦截边上的某个单位边），这与 \(R\) 是完整矩形矛盾。因此，覆盖范围的周界不可能包含任何拦截边。
+
+另一方面，覆盖范围本身是一个矩形轮廓，而拦截边正是按照高度为 \(3\) 的周期性删边方案设置的。该方案保证每个矩形的周界至少包含一条删边。因此，覆盖范围的周界必然包含一个拦截位置，产生矛盾。故不存在完整矩形，所得删边集是一个合法的矩形消去集。
+
+最后计算删边数量。整个排列共有 \(3uv\) 个定位方片，每个定位方片内部删除
+\[
+\frac{2(t^2-1)}{3}
+\]
+条边。因此，定位方片内部的删边总数为
+\[
+3uv\cdot\frac{2(t^2-1)}{3}.
+\]
+
+另一方面，原排列中共有 \(u(2v+1)\) 个拦截边，每个拦截边对应一条单位删边。因此，拦截边对应的删边总数为
+\[
+u(2v+1).
+\]
+
+这两类删边互不重合。于是总删边数为
+\[
+\begin{aligned}
+|A|
+&=3uv\cdot\frac{2(t^2-1)}{3}
+  +u(2v+1)\\
+&=2uv(t^2-1)+2uv+u\\
+&=2uvt^2+u\\
+&=\frac23(3ut)(vt)+u.
+\end{aligned}
+\]
+
+\end{proof}
+
+
+
+
+\begin{thebibliography}{9}
+\setlength{\itemsep}{.25\baselineskip}
+\bibitem{golomb}
+S.~W. Golomb.
+Checker boards and polyominoes.
+\emph{The American Mathematical Monthly}, 61(10):675--682, 1954.
+
+\bibitem{niuconf}
+E. Niu and Z. Tang.
+Constructive upper bounds on the rectangle eliminating number in grid graphs.
+In \emph{Theory and Applications of Models of Computation}, LNCS 16084, pp.~207--220. Springer, 2026.
+\href{https://doi.org/10.1007/978-981-95-4839-2_16}{DOI 10.1007/978-981-95-4839-2\_16}.
+
+\bibitem{niujournal}
+E. Niu and Z. Tang.
+On the rectangle eliminating number of grid graphs.
+\emph{Theoretical Computer Science}, 1085:116199, 2026.
+\href{https://doi.org/10.1016/j.tcs.2026.116199}{DOI 10.1016/j.tcs.2026.116199}.
+
+\bibitem{manuscript}
+《網格圖的矩形消去數：\(S(4,m)\) 至 \(S(8,m)\) 的完全確定與一個奇偶障礙定理》。
+工作手稿，2026 年 7 月。第 6、7 节。
+\end{thebibliography}
+
+
+\end{document}
